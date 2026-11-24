@@ -66,44 +66,47 @@ const HMO_STAGE_C = { D1: "#94A3B8", D2: "#38BDF8", D3: "#0891B2", D4: "#2563EB"
 function HmoStyle() {
   return (<style>{`
   .hmowrap{font-size:13px;color:${HMO_C.ink}}
-  .hmohero{background:linear-gradient(118deg,${HMO_C.navy},${HMO_C.navy2} 62%,#1E4976);border-radius:16px;color:#DCE7F2;padding:17px 21px}
+  .hmohero{background:linear-gradient(118deg,${HMO_C.navy},${HMO_C.navy2} 62%,#1E4976);border-radius:var(--r-lg);color:#DCE7F2;padding:17px 21px}
   .hmohero .k{font-size:10.4px;letter-spacing:2.4px;font-weight:800;color:${HMO_C.sky}}
   .hmohero h2{margin:4px 0 2px;font-size:19.5px;font-weight:900;color:#fff}
   .hmohero p{margin:3px 0 0;font-size:11.8px;color:#9FB6CC;line-height:1.6}
   .hmokpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px;margin-top:11px}
-  .hmokpi .n{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 11px 9px}
+  .hmokpi .n{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);padding:8px 11px 9px}
   .hmokpi .n b{display:block;font-size:19px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
   .hmokpi .n span{display:block;font-size:11px;font-weight:700;color:#A8BFD4;margin-top:2px}
-  .hmokpi .n em{display:block;font-size:9.8px;font-style:normal;color:#7E97AE;margin-top:2px}
+  .hmokpi .n em{display:block;font-size:10px;font-style:normal;color:#8FA8BF;margin-top:2px}
   .hmotabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .hmotab{border:1.5px solid ${HMO_C.line};background:#fff;border-radius:999px;padding:7px 13px;font-size:12.2px;font-weight:800;cursor:pointer;color:${HMO_C.mut};display:flex;align-items:center;gap:5px}
-  .hmotab.on{background:${HMO_C.navy};border-color:${HMO_C.navy};color:#fff}
-  .hmocard{background:#fff;border:1px solid ${HMO_C.line};border-radius:14px;padding:13px 15px;margin-top:10px}
+  /* 누르는 것은 떠 있다가 눌린다 — 프로 센터와 같은 규칙(조성래님 지시 2026-11-24) */
+  .hmotab{border:1.5px solid ${HMO_C.line};background:#fff;border-radius:var(--r-pill);padding:7px 14px;font-size:12.2px;font-weight:800;cursor:pointer;color:${HMO_C.mut};display:flex;align-items:center;gap:5px;box-shadow:var(--shadow-raise);transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+  .hmotab:hover{transform:translateY(-1px);box-shadow:var(--shadow-raise-hi);border-color:${HMO_C.sky};color:${HMO_C.navy}}
+  .hmotab:active{transform:translateY(1px);box-shadow:none}
+  .hmotab.on{background:${HMO_C.navy};border-color:${HMO_C.navy};color:#fff;box-shadow:var(--shadow-raise-hi)}
+  .hmocard{background:#fff;border:1px solid ${HMO_C.line};border-radius:var(--r-md);padding:13px 15px;margin-top:10px;box-shadow:var(--shadow-raise)}
   .hmoct{font-size:12.8px;font-weight:900;color:${HMO_C.ink};margin-bottom:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .hmodef{font-size:10.6px;color:${HMO_C.mut};background:${HMO_C.soft};border-left:3px solid ${HMO_C.sky};border-radius:0 7px 7px 0;padding:5px 9px;margin:6px 0 8px;line-height:1.6}
-  .hmopill{display:inline-block;border-radius:999px;padding:1.5px 8px;font-size:10.4px;font-weight:800}
+  .hmodef{font-size:10.6px;color:${HMO_C.mut};background:${HMO_C.soft};border-left:3px solid ${HMO_C.sky};border-radius:0 var(--r-sm) var(--r-sm) 0;padding:5px 9px;margin:6px 0 8px;line-height:1.6}
+  .hmopill{display:inline-block;border-radius:var(--r-pill);padding:2px 9px;font-size:10.4px;font-weight:800}
   .hmogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px;margin-top:10px}
-  .hmocrumb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:11px;background:#fff;border:1px solid ${HMO_C.line};border-radius:11px;padding:7px 10px}
-  .hmocrumb .c{border:1px solid ${HMO_C.line};background:${HMO_C.soft};border-radius:8px;padding:4px 10px;font-size:11.6px;font-weight:800;color:${HMO_C.mut};cursor:pointer}
+  .hmocrumb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:11px;background:#fff;border:1px solid ${HMO_C.line};border-radius:var(--r-md);padding:7px 10px;box-shadow:var(--shadow-raise)}
+  .hmocrumb .c{border:1px solid ${HMO_C.line};background:${HMO_C.soft};border-radius:var(--r-sm);padding:4px 11px;font-size:11.6px;font-weight:800;color:${HMO_C.mut};cursor:pointer;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
   .hmocrumb .c.on{background:${HMO_C.navy};border-color:${HMO_C.navy};color:#fff;cursor:default}
-  .hmocrumb .c:hover{border-color:${HMO_C.sky}}
+  .hmocrumb .c:hover{border-color:${HMO_C.sky};transform:translateY(-1px);box-shadow:var(--shadow-raise)}
   .hmocrumb .c.dead{cursor:default;opacity:.66;background:#F1F5F9}
-  .hmocrumb .c.dead:hover{border-color:${HMO_C.line}}
-  .hmocrumb .c.on.dead{opacity:1;background:${HMO_C.navy};color:#fff}
-  .hmoscope{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.26);border-radius:12px;padding:8px 12px;margin-top:11px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .hmocrumb .c.dead:hover{border-color:${HMO_C.line};transform:none;box-shadow:none}
+  .hmocrumb .c.on:hover{transform:none;box-shadow:none}
+  .hmoscope{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.26);border-radius:var(--r-md);padding:8px 12px;margin-top:11px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .hmoscope b{color:#fff;font-size:13px}
   .hmoscope .w{font-size:11.4px;color:#C8DCEC;line-height:1.6}
-  .hmosw{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:4px 11px;font-size:11.2px;font-weight:800;cursor:pointer;font-family:inherit}
+  .hmosw{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:var(--r-pill);padding:4px 12px;font-size:11.2px;font-weight:800;cursor:pointer;font-family:inherit;transition:background .12s ease,transform .12s ease}
   .hmosw.on{background:#fff;color:${HMO_C.navy};border-color:#fff;cursor:default}
-  .hmosw:hover{background:rgba(255,255,255,.22)}
-  .hmosw.on:hover{background:#fff}
-  .hmorow{display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:7px;cursor:pointer}
+  .hmosw:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+  .hmosw.on:hover{background:#fff;transform:none}
+  .hmorow{display:flex;align-items:center;gap:7px;padding:4px 5px;border-radius:var(--r-sm);cursor:pointer;transition:background .12s ease}
   .hmorow:hover{background:#F1F6FB}
   .hmorow.on{background:#EAF4FE;box-shadow:inset 0 0 0 1px ${HMO_C.sky}}
   .hmorow.dead{cursor:default}
   .hmorow.dead:hover:not(.on){background:transparent}
-  .hmobar{flex:1;height:9px;background:#F1F5F9;border-radius:5px;overflow:hidden}
-  .hmobar i{display:block;height:9px;border-radius:5px}
+  .hmobar{flex:1;height:9px;background:#F1F5F9;border-radius:var(--r-xs);overflow:hidden}
+  .hmobar i{display:block;height:9px;border-radius:var(--r-xs)}
   .hmotbl{width:100%;border-collapse:collapse;font-size:11.4px}
   .hmotbl th{background:${HMO_C.soft};color:${HMO_C.mut};font-weight:800;font-size:10.6px;padding:5px 5px;border-bottom:1px solid ${HMO_C.line};text-align:right;white-space:nowrap;cursor:pointer;user-select:none}
   .hmotbl th.l,.hmotbl td.l{text-align:left}
@@ -111,22 +114,31 @@ function HmoStyle() {
   .hmotbl td{padding:4px 5px;border-bottom:1px dashed #EEF2F6;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .hmotbl tbody tr{cursor:pointer}
   .hmotbl tbody tr:hover{background:#F1F6FB}
-  .hmoin{border:1px solid #CBD5E1;border-radius:8px;padding:5px 9px;font-size:11.6px;font:inherit;font-size:11.6px}
-  .hmobtn{border:1.5px solid ${HMO_C.navy};background:#fff;color:${HMO_C.navy};border-radius:9px;padding:5px 12px;font-size:11.6px;font-weight:800;cursor:pointer}
+  .hmoin{border:1px solid #CBD5E1;border-radius:var(--r-sm);padding:5px 9px;font:inherit;font-size:11.6px}
+  .hmobtn{border:1.5px solid ${HMO_C.navy};background:#fff;color:${HMO_C.navy};border-radius:var(--r-sm);padding:6px 13px;font-size:11.6px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-raise);display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease,box-shadow .12s ease}
+  .hmobtn:hover{transform:translateY(-1px);box-shadow:var(--shadow-raise-hi)}
+  .hmobtn:active{transform:translateY(1px);box-shadow:none}
+  .hmobtn .ic{font-size:13px;line-height:1;display:inline-block}
   .hmobtn.pri{background:${HMO_C.navy};color:#fff}
-  .hmobtn:disabled{opacity:.45;cursor:not-allowed}
-  .hmoex{width:100%;min-height:92px;border:1px solid ${HMO_C.line};border-radius:9px;padding:7px 9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.6px;color:#334155;background:${HMO_C.soft};resize:vertical}
+  .hmobtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+  .hmoex{width:100%;min-height:92px;border:1px solid ${HMO_C.line};border-radius:var(--r-sm);padding:7px 9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.6px;color:#334155;background:${HMO_C.soft};resize:vertical}
   .hmonote{font-size:10.6px;color:${HMO_C.mut};line-height:1.65;margin-top:6px}
-  .hmostagegrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
-  .hmostage{border:1.5px solid ${HMO_C.line};background:#fff;border-radius:10px;padding:6px 4px;text-align:center;cursor:pointer}
-  .hmostage.dead{cursor:default}
-  .hmostage.dead:hover{border-color:${HMO_C.line}}
-  .hmostage.on{border-color:${HMO_C.navy};background:#EAF4FE}
+  .hmostagegrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+  /* 단계 타일 — 누르면 그 단계의 명단이 열린다. 떠 있는 것으로 그 사실을 알린다 */
+  .hmostage{border:1.5px solid ${HMO_C.line};background:#fff;border-radius:var(--r-sm);padding:7px 4px;text-align:center;cursor:pointer;box-shadow:var(--shadow-raise);transition:transform .13s ease,box-shadow .13s ease,border-color .13s ease}
+  .hmostage:hover{transform:translateY(-2px);box-shadow:var(--shadow-raise-hi);border-color:${HMO_C.sky}}
+  .hmostage:active{transform:translateY(0);box-shadow:none}
+  .hmostage.dead{cursor:default;box-shadow:none}
+  .hmostage.dead:hover{border-color:${HMO_C.line};transform:none;box-shadow:none}
+  .hmostage.on{border-color:${HMO_C.navy};background:#EAF4FE;box-shadow:var(--shadow-raise-hi)}
   .hmostage b{display:block;font-size:12.4px;font-weight:900}
-  .hmostage span{display:block;font-size:9.6px;color:${HMO_C.mut};line-height:1.35;margin-top:1px}
+  .hmostage span{display:block;font-size:10px;color:${HMO_C.mut};line-height:1.35;margin-top:1px}
   .hmostage em{display:block;font-size:11.4px;font-style:normal;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
-  .hmomem{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid ${HMO_C.line};border-radius:10px;margin-bottom:5px;background:#fff}
+  .hmomem{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid ${HMO_C.line};border-radius:var(--r-sm);margin-bottom:6px;background:#fff;box-shadow:var(--shadow-raise);transition:transform .13s ease,box-shadow .13s ease,border-color .13s ease}
+  .hmomem:hover{transform:translateY(-1px);box-shadow:var(--shadow-raise-hi);border-color:${HMO_C.sky}}
   .hmomem .nm{font-weight:900;font-size:12.4px;white-space:nowrap}
+  @media(prefers-reduced-motion:reduce){.hmotab,.hmobtn,.hmostage,.hmomem,.hmocrumb .c,.hmosw{transition:none}
+    .hmotab:hover,.hmobtn:hover,.hmostage:hover,.hmomem:hover,.hmocrumb .c:hover,.hmosw:hover{transform:none}}
   /* 하이 독이 열려 있으면 본문 오른쪽을 비운다 — 독(372px·우측 18px 고정)이 하필 **4단 프로 칼럼**을 덮었다
      (실측 1500×1100: 손세훈·박성호·전예진·양지오 행과 지점 주소가 가려짐). 지점장이 가장 보고 싶은 칼럼이다.
      독의 열림 여부는 body.hidock-open 한 곳에 있으므로 화면 간 상태 전달 없이 여기서 받는다. */

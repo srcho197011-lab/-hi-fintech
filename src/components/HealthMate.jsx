@@ -2,54 +2,109 @@
    설계서 v1.2 구현. 디자인: 현대해상 오렌지(HM_C) · 깔끔한 카드형.
    접근: 관리자 세션 + 프로 사번 게이트(2단계 · 사번 체계 8H0001~8H9999). 일반 회원 네비 미노출(isRestrictedSection). */
 
+/* 개입 7종의 그림문자 — **화면에서만** 쓰는 표식이라 여기 한 곳에 둔다.
+   데이터 계층(INTERVENTIONS)은 손대지 않는다 — 거기 넣으면 대본·이벤트·제공 DB 로 흘러간다.
+   버튼 글자를 읽기 전에 「무슨 일인지」가 눈에 먼저 들어오게 한다(조성래님 지시 2026-11-24).
+   ⚠️ 읽어 주는 기계에는 들리지 않게 한다(aria-hidden) — 그림은 글자를 **대신하지 않는다**. */
+const HM_ACT_ICON = { clinic: "🩺", recheck: "🗓️", diet: "🥗", supp: "💊",
+  move: "🏃", habit: "🎯", family: "👪" };
+function hmActIcon(k) { return HM_ACT_ICON[k] || "▸"; }
+
 function HmStyle() {
   return (<style>{`
   .hmwrap{--hmo:${HM_C.pri};--hmod:${HM_C.dark};--hmbg:${HM_C.bg};--hmln:${HM_C.line};font-size:13px;color:${HM_C.ink}}
-  .hmhero{background:#FFA94D;border-radius:16px;color:#fff;padding:18px 22px;position:relative;overflow:hidden}
+  .hmhero{background:#FFA94D;border-radius:var(--r-lg);color:#fff;padding:18px 22px;position:relative;overflow:hidden}
   .hmhero .k{font-size:10.5px;letter-spacing:2.5px;opacity:.85;font-weight:800}
   .hmhero h2{margin:4px 0 2px;font-size:20px;font-weight:900}
-  .hmcard{background:#fff;border:1px solid var(--hmln);border-radius:14px;padding:14px 16px;margin-top:10px}
+  .hmcard{background:#fff;border:1px solid var(--hmln);border-radius:var(--r-md);padding:14px 16px;margin-top:10px;box-shadow:var(--shadow-raise)}
   .hmtabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .hmtabsub{margin:8px 2px 0;background:#F8FAFC;border:1px solid var(--hmln);border-left:3px solid var(--hmo);border-radius:0 10px 10px 0;padding:7px 12px;font-size:11.8px;line-height:1.55;color:${HM_C.mut}}
+  .hmtabsub{margin:8px 2px 0;background:#F8FAFC;border:1px solid var(--hmln);border-left:3px solid var(--hmo);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:7px 12px;font-size:11.8px;line-height:1.55;color:${HM_C.mut}}
   .hmtabsub b{color:${HM_C.deep}}
-  .hmtab{border:1.5px solid var(--hmln);background:#fff;border-radius:999px;padding:7px 13px;font-size:12.3px;font-weight:800;cursor:pointer;color:${HM_C.mut};display:flex;align-items:center;gap:5px}
-  .hmtab.on{background:var(--hmo);border-color:var(--hmo);color:#fff}
+  /* 누르는 것은 떠 있다가 눌린다 — 탭·버튼·타일이 같은 규칙을 진다(조성래님 지시 2026-11-24) */
+  .hmtab{border:1.5px solid var(--hmln);background:#fff;border-radius:var(--r-pill);padding:7px 14px;font-size:12.3px;font-weight:800;cursor:pointer;color:${HM_C.mut};display:flex;align-items:center;gap:5px;box-shadow:var(--shadow-raise);transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+  .hmtab:hover{transform:translateY(-1px);box-shadow:var(--shadow-raise-hi);border-color:var(--hmo);color:${HM_C.dark}}
+  .hmtab:active{transform:translateY(1px);box-shadow:none}
+  .hmtab.on{background:var(--hmo);border-color:var(--hmo);color:#fff;box-shadow:var(--shadow-raise-hi)}
   .hmnumwrap{display:grid;grid-template-columns:4fr 2fr 1.4fr;gap:10px;margin-top:12px;align-items:start}
-  .hmnumgrp{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 9px 10px}
+  .hmnumgrp{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-md);padding:8px 9px 10px}
   .hmnumgt{font-size:10.6px;font-weight:800;letter-spacing:.3px;opacity:.95;margin:1px 2px 6px}
   .hmnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px}
-  .hmnum .n{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:12px;padding:8px 11px 9px;cursor:pointer;transition:transform .12s ease,background .12s ease}
-  .hmnum .n:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
+  .hmnum .n{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:var(--r-md);padding:8px 11px 9px;cursor:pointer;transition:transform .12s ease,background .12s ease,box-shadow .12s ease}
+  .hmnum .n:hover{background:rgba(255,255,255,.3);transform:translateY(-2px);box-shadow:var(--shadow-pop-dark)}
+  .hmnum .n:active{transform:translateY(0);box-shadow:none}
   .hmnum .n b{font-size:21px;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
   .hmnum .n span{font-size:11.2px;font-weight:700;opacity:.97;display:block;margin-top:1px;line-height:1.32}
   .hmnum .n em{font-size:10px;font-style:normal;opacity:.78;display:block;margin-top:2px}
   .hmnum .n.hold{background:rgba(255,255,255,.07);border-style:dashed;opacity:.82}
   .hmnum .n.hold b{color:#FFE9D2}
-  .hmdb{border:1px dashed var(--hmo);background:var(--hmbg);border-radius:12px;padding:10px 13px;margin-bottom:10px;cursor:pointer}
+  .hmdb{border:1px dashed var(--hmo);background:var(--hmbg);border-radius:var(--r-md);padding:10px 13px;margin-bottom:10px;cursor:pointer;transition:box-shadow .12s ease,transform .12s ease}
+  .hmdb:hover{box-shadow:var(--shadow-raise);transform:translateY(-1px)}
   .hmdb table{font-size:11.8px;border-collapse:collapse;width:100%;margin-top:7px}
   .hmdb td{padding:3px 6px;vertical-align:top;line-height:1.55}
   .hmdb td.k{color:${HM_C.deep};font-weight:900;width:44px;white-space:nowrap}
-  .hmpill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800}
-  .hmrow{border:1px solid #EEF1F6;border-radius:12px;padding:11px 13px;margin-bottom:8px;background:#fff}
-  .hmrow.lock{background:#F8FAFC;opacity:.85}
-  .hmbtn{border:none;border-radius:9px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer;background:var(--hmo);color:#fff;display:inline-flex;align-items:center;gap:5px}
+  .hmpill{display:inline-block;border-radius:var(--r-pill);padding:2px 9px;font-size:10.5px;font-weight:800}
+  .hmrow{border:1px solid #EEF1F6;border-radius:var(--r-md);padding:11px 13px;margin-bottom:8px;background:#fff;box-shadow:var(--shadow-raise)}
+  .hmrow.lock{background:#F8FAFC;opacity:.85;box-shadow:none}
+  /* 회원 현황판 — 처리할 것이 남은 카드는 **떠 있고**, 끝난 카드는 내려앉는다.
+     테두리가 아니라 높이로 「여기를 누르시면 됩니다」를 말한다. */
+  .hmmember{display:flex;background:#fff;border:1px solid var(--border-strong);border-radius:var(--r-md);overflow:hidden;margin-top:10px;box-shadow:var(--shadow-raise);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+  .hmmember:hover{transform:translateY(-2px);box-shadow:var(--shadow-raise-hi);border-color:var(--hmo)}
+  .hmmember .edge{width:6px;flex:none}
+  .hmmember.done{opacity:.62;box-shadow:none;transform:none}
+  .hmmember.done:hover{transform:none;box-shadow:none;border-color:var(--border-strong)}
+  .hmbtn{border:none;border-radius:var(--r-sm);padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;background:var(--hmo);color:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:var(--shadow-raise);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+  .hmbtn:hover{transform:translateY(-1px);box-shadow:var(--shadow-raise-hi);filter:brightness(1.05)}
+  .hmbtn:active{transform:translateY(1px);box-shadow:none;filter:none}
+  .hmbtn .ic{font-size:13.5px;line-height:1;display:inline-block}
   .hmbtn.gh{background:#fff;border:1.5px solid var(--hmln);color:${HM_C.dark}}
-  .hmbtn:disabled{background:#CBD5E1;cursor:not-allowed;color:#fff}
-  .hmpipe{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-  .hmpipe .st{border:1.5px solid var(--hmln);border-radius:11px;padding:8px 6px;text-align:center;cursor:pointer;background:#fff}
-  .hmpipe .st.on{border-color:var(--hmo);background:var(--hmbg)}
+  .hmbtn.gh:hover{border-color:var(--hmo);filter:none}
+  .hmbtn:disabled{background:#CBD5E1;cursor:not-allowed;color:#fff;box-shadow:none;transform:none;filter:none}
+  .hmpipe{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+  .hmpipe .st{border:1.5px solid var(--hmln);border-radius:var(--r-md);padding:9px 6px;text-align:center;cursor:pointer;background:#fff;box-shadow:var(--shadow-raise);transition:transform .13s ease,box-shadow .13s ease,border-color .13s ease}
+  .hmpipe .st:hover{transform:translateY(-2px);box-shadow:var(--shadow-raise-hi);border-color:var(--hmo)}
+  .hmpipe .st:active{transform:translateY(0);box-shadow:none}
+  .hmpipe .st.on{border-color:var(--hmo);background:var(--hmbg);box-shadow:var(--shadow-raise-hi)}
   .hmpipe .st b{font-size:17px;color:${HM_C.dark};display:block}
   .hmpipe .st i{font-style:normal;font-size:10.3px;color:${HM_C.mut};font-weight:700}
   .hmdots{display:inline-flex;gap:3px;vertical-align:middle}
-  .hmdots s{width:9px;height:9px;border-radius:3px;background:#E5E7EB;text-decoration:none}
+  .hmdots s{width:9px;height:9px;border-radius:var(--r-xs);background:#E5E7EB;text-decoration:none}
   .hmdots s.on{background:var(--hmo)}
   .hmdots s.gap{margin-left:6px}
-  .hmhi{background:var(--hmbg);border-left:3px solid var(--hmo);border-radius:0 10px 10px 0;padding:8px 11px;font-size:12px;line-height:1.6;margin-top:8px}
+  .hmhi{background:var(--hmbg);border-left:3px solid var(--hmo);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:8px 11px;font-size:12px;line-height:1.6;margin-top:8px}
   .hmgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .hmfoot{font-size:10.6px;color:${HM_C.mut};line-height:1.6;margin-top:10px;border-top:1px solid #F1F5F9;padding-top:8px}
-  .hmqa{background:#1F2937;color:#F9FAFB;border-radius:12px;padding:11px 13px;font-size:12.4px;line-height:1.7}
+  .hmqa{background:#1F2937;color:#F9FAFB;border-radius:var(--r-md);padding:11px 13px;font-size:12.4px;line-height:1.7}
+  /* 여정 단계 타일(D1~L8) — 누르면 그 단계 명단이 열린다.
+     종전에는 인라인이라 호버가 없어 「눌리는 것」임을 테두리 두께로만 말했다. 높이로 말한다. */
+  .hmjourney{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:9px}
+  .hmstage{border:1px solid #E2E8F0;background:#fff;border-radius:var(--r-md);padding:8px 4px;text-align:center;cursor:pointer;font:inherit;box-shadow:var(--shadow-raise);transition:transform .13s ease,box-shadow .13s ease,border-color .13s ease}
+  .hmstage:hover{transform:translateY(-2px);box-shadow:var(--shadow-raise-hi);border-color:var(--hmo)}
+  .hmstage:active{transform:translateY(0);box-shadow:none}
+  .hmstage.on{border-width:2px;box-shadow:var(--shadow-raise-hi)}
+  .hmstage.life.on{border-color:var(--hmo);background:#FFF4E8}
+  .hmstage.db.on{border-color:${HM_C.ink};background:#EEF4FA}
+  .hmstage .sk{font-size:12.5px;font-weight:900}
+  .hmstage.life .sk{color:var(--hmo)}
+  .hmstage.db .sk{color:${HM_C.ink}}
+  .hmstage .sn{font-size:10px;font-weight:700;color:#475569}
+  .hmstage .sc{font-size:10px;color:${HM_C.mut}}
+  .hmstage.on .sc{font-weight:900;color:var(--hmo)}
+  /* 명단 한 줄 — div 가 아니라 button 이라 **키보드로도 닿는다**(종전에는 마우스만 닿았다) */
+  .hmlist{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;text-align:left;background:#fff;border:1px solid #EEF1F6;border-radius:var(--r-sm);padding:7px 10px;margin-top:4px;cursor:pointer;font:inherit;font-size:11.5px;box-shadow:var(--shadow-raise);transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+  .hmlist:hover{transform:translateX(2px);box-shadow:var(--shadow-raise-hi);border-color:var(--hmo)}
+  .hmlist:active{transform:none;box-shadow:none}
+  /* 손가락이 아니라 자판으로 오는 분도 지금 어디에 있는지 보여야 한다 */
+  .hmbtn:focus-visible,.hmtab:focus-visible,.hmstage:focus-visible,.hmlist:focus-visible,.hmfold>summary:focus-visible{outline:2px solid var(--hmo);outline-offset:2px}
+  /* 접이식 — 펼치는 것도 누르는 것이다. 손이 닿는 줄임을 알린다 */
+  .hmfold{border:1px dashed #CBD5E1;border-radius:var(--r-sm);padding:7px 10px;transition:border-color .12s ease,box-shadow .12s ease}
+  .hmfold:hover{border-color:var(--hmo);box-shadow:var(--shadow-raise)}
+  .hmfold>summary{cursor:pointer;font-size:12px;font-weight:800;color:#334155;display:flex;align-items:center;gap:6px}
+  .hmfold>summary::marker{color:var(--hmo)}
+  @media(prefers-reduced-motion:reduce){.hmtab,.hmbtn,.hmmember,.hmpipe .st,.hmnum .n,.hmdb,.hmstage,.hmlist{transition:none}
+    .hmtab:hover,.hmbtn:hover,.hmmember:hover,.hmpipe .st:hover,.hmnum .n:hover,.hmdb:hover,.hmstage:hover,.hmlist:hover{transform:none}}
   @media(max-width:1100px){.hmnumwrap{grid-template-columns:1fr}}
   @media(max-width:900px){.hmnum{grid-template-columns:repeat(2,1fr)}.hmpipe{grid-template-columns:repeat(4,1fr)}.hmgrid2{grid-template-columns:1fr}}
+  @media(max-width:760px){.hmjourney{grid-template-columns:repeat(4,1fr)}}
   `}</style>);
 }
 
@@ -1184,8 +1239,8 @@ function HmHandoffCard({ ent, code, onToast }) {
   const askCoach = (q) => {
     try { const ans = coachAnswer(c, q); setCoach(ans ? { q: q, ans: ans } : { q: q, ans: null }); } catch (e) { setCoach(null); }
   };
-  return (<div style={{ display: "flex", background: "#fff", border: "1px solid #E2E8F0", borderRadius: "var(--r-md)", overflow: "hidden", marginTop: 10, opacity: done ? .62 : 1 }}>
-    <div style={{ width: 5, background: g.c, flex: "none" }} />
+  return (<div className={"hmmember" + (done ? " done" : "")}>
+    <div className="edge" style={{ background: g.c }} />
     <div style={{ flex: 1, padding: "11px 13px", minWidth: 0 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
         <div style={{ fontWeight: 900, fontSize: 14.5 }}>
@@ -1228,8 +1283,8 @@ function HmHandoffCard({ ent, code, onToast }) {
       </div>
       <div style={{ marginTop: 9, display: "flex", gap: 7, flexWrap: "wrap" }}>
         {c.actions.map((a, i) => i === 0
-          ? <button key={a.key} className="hmbtn" style={{ background: g.c }} onClick={() => act(a)}>{a.ko} — 원탭 알림</button>
-          : <button key={a.key} className="hmbtn gh" onClick={() => act(a)}>{a.ko}</button>)}
+          ? <button key={a.key} className="hmbtn" style={{ background: g.c }} onClick={() => act(a)}><span className="ic" aria-hidden="true">{hmActIcon(a.key)}</span>{a.ko} — 원탭 알림</button>
+          : <button key={a.key} className="hmbtn gh" onClick={() => act(a)}><span className="ic" aria-hidden="true">{hmActIcon(a.key)}</span>{a.ko}</button>)}
       </div>
       {/* 발밑 표시 4종 — 호버 툴팁(조성래님 지시 2026-09-01 · 설명서 부록과 같은 문안) */}
       <div style={{ marginTop: 8, display: "flex", gap: 12, flexWrap: "wrap", fontSize: 11.5, color: "#475569", alignItems: "center" }}>
@@ -1246,12 +1301,12 @@ function HmHandoffCard({ ent, code, onToast }) {
         })()}
         <span style={{ color: "#15803D", fontWeight: 700, cursor: "help" }} title="이 카드의 대본이 발행 전 자동 검사 3종을 통과했어요: ①원본 검진 수치 누출 0(구간 표현만) ②빈칸(미치환 슬롯) 0 ③금지어(진단 단정·공포 조장·권유·금액 흥정) 0 — 하나라도 걸리면 카드가 발행되지 않아요.">🛡 경계 3종 통과</span>
         <span style={{ cursor: "help" }} title="시한 안에 접촉했지만 완결까지 못 갔으면 7일 뒤 명단에 다시 올라와요. 거절한 회원은 30일 쉬고, 완결된 회원은 다시 오지 않아요.">{c.timing.requeue}</span>
-        <button className="hmbtn gh" style={{ marginLeft: "auto", padding: "5px 12px", fontSize: 11.5, borderColor: g.c, color: g.c }} onClick={() => setSheet(true)}>📝 결과 남기기</button>
+        <button className="hmbtn gh" style={{ marginLeft: "auto", padding: "5px 12px", fontSize: 11.5, borderColor: g.c, color: g.c }} onClick={() => setSheet(true)}><span className="ic" aria-hidden="true">📝</span>결과 남기기</button>
       </div>
       {sheet && <HmResultSheet card={c} code={code} onClose={() => setSheet(false)}
         onSaved={(r) => { setSheet(false); if (r.ok) { setDone(true); onToast(`결과 저장됐어요 — ${r.ko}. 내일 명단에 반영돼요.`); } else onToast(r.why); }} />}
       {/* 회원의 걸어온 길(2단계 P4) — 여정 브리프 + 대비 현황(프로 조회용 — 먼저 꺼내지 않는다 §0-P) */}
-      <details style={{ marginTop: 8, border: "1px dashed #CBD5E1", borderRadius: "var(--r-sm)", padding: "7px 10px" }}>
+      <details className="hmfold" style={{ marginTop: 8 }}>
         <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 800, color: "#334155" }}>👣 회원의 걸어온 길 — {c.member.stage} 단계까지</summary>
         {(() => {
           let jb = null, ns = null;
@@ -1266,7 +1321,7 @@ function HmHandoffCard({ ent, code, onToast }) {
           </div>);
         })()}
       </details>
-      <details style={{ marginTop: 8, border: "1px dashed #CBD5E1", borderRadius: "var(--r-sm)", padding: "7px 10px" }}>
+      <details className="hmfold" style={{ marginTop: 8 }}>
         <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 800, color: "#334155" }}>🗒 대본 보기(v2) — {c.member.stage} 단계 대본 · {c.script.variant} 변형 · {c.script.callScript === false ? "사전 준비" : "본대본"} 읽기 약 {c.script.readSec}초
           {c.script.readSecAll > c.script.readSec && <span style={{ fontWeight: 600, color: "var(--muted)" }}> (접이식·응대까지 전부 읽으면 {c.script.readSecAll}초)</span>}
           {(c.script.prep || []).length > 0 && <span className="hmpill" style={{ marginLeft: 6, background: "#FEF2F2", color: "#B91C1C", fontWeight: 900 }}>🔒 접촉 금지 — 오늘 통화 없음</span>}</summary>
@@ -1415,14 +1470,14 @@ function HmStageGuide({ code, cview, onToast }) {
       <div style={{ fontSize: 12.5, fontWeight: 900, color: HM_C.ink }}>🧭 회원 여정 D1~L8 <span style={{ fontSize: 11, color: HM_C.mut, fontWeight: 600 }}>— 단계를 누르면 설명과 그 단계 <b style={{ color: HM_C.deep }}>인원 현황(명단)</b>이 열려요</span></div>
       {sel && <button className="hmbtn gh" style={{ padding: "3px 10px", fontSize: 11 }} onClick={close}>닫기 ✕</button>}
     </div>
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(8,1fr)", gap: 6, marginTop: 9 }}>
+    <div className="hmjourney">
       {HM_STAGES.map((s) => { const n = (byStage[s.k] || []).length; const on = sel === s.k; const life = s.part === "LIFE";
-        return (<button key={s.k} onClick={() => pick(s.k)} title={(on ? "다시 누르면 닫혀요 — " : "누르면 ") + s.k + " 단계 " + n + "명 현황이 열려요"} style={{
-          border: on ? `2px solid ${life ? HM_C.pri : HM_C.ink}` : "1px solid #E2E8F0", cursor: "pointer",
-          background: on ? (life ? "#FFF4E8" : "#EEF4FA") : "#fff", borderRadius: "var(--r-md)", padding: "7px 4px", textAlign: "center" }}>
-          <div style={{ fontSize: 12.5, fontWeight: 900, color: life ? HM_C.pri : HM_C.ink }}>{s.k}</div>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "#475569" }}>{s.name}</div>
-          <div style={{ fontSize: 10, color: on ? HM_C.pri : HM_C.mut, fontWeight: on ? 900 : 400 }}>{n}명</div>
+        return (<button key={s.k} onClick={() => pick(s.k)} aria-pressed={on}
+          className={"hmstage " + (life ? "life" : "db") + (on ? " on" : "")}
+          title={(on ? "다시 누르면 닫혀요 — " : "누르면 ") + s.k + " 단계 " + n + "명 현황이 열려요"}>
+          <div className="sk">{s.k}</div>
+          <div className="sn">{s.name}</div>
+          <div className="sc">{n}명</div>
         </button>); })}
     </div>
     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: HM_C.mut, marginTop: 4 }}>
@@ -1488,8 +1543,8 @@ function HmStageGuide({ code, cview, onToast }) {
                   if (!c) return null;
                   let cy = null; try { cy = (typeof cycleOf === "function") ? cycleOf(i) : null; } catch (e) {}
                   const place = c.region ? (c.region.sido + " " + c.region.sgg) : ((c.m.sido || "") + " " + (c.m.sgg || "")).trim();
-                  return (<div key={i} onClick={() => setDetail(i)} title="누르면 이 회원 상세가 열려요 — [← 명단으로 되돌아가기]로 돌아와요"
-                    style={{ display: "flex", gap: 7, alignItems: "center", flexWrap: "wrap", background: "#fff", border: "1px solid #EEF1F6", borderRadius: "var(--r-sm)", padding: "6px 10px", marginTop: 4, fontSize: 11.5, cursor: "pointer" }}>
+                  return (<button key={i} type="button" className="hmlist" onClick={() => setDetail(i)}
+                    title="누르면 이 회원 상세가 열려요 — [← 명단으로 되돌아가기]로 돌아와요">
                     <b style={{ minWidth: 52 }}>{_hmProName(c.m)}</b>
                     <span style={{ color: HM_C.mut, minWidth: 58 }}>{c.band} {c.sex}</span>
                     <span style={{ color: HM_C.mut, minWidth: 92 }}>{place || "-"}</span>
@@ -1500,7 +1555,7 @@ function HmStageGuide({ code, cview, onToast }) {
                     {cy && <span className="hmpill" style={{ background: "#EFF6FF", color: "#1D4ED8" }} title={cy.act || ""}>{cy.t ? cy.t + " " + cy.ko : cy.ko}</span>}
                     <span style={{ color: "#475569", flex: 1, minWidth: 170 }}>🤖 {c.hi}</span>
                     <span style={{ color: HM_C.pri, fontWeight: 800, flex: "none" }}>상세 ›</span>
-                  </div>);
+                  </button>);
                 })}
                 {/* 더 보기 — 기본 20명, 누를 때마다 20명씩 */}
                 {hits.length > rows.length && (

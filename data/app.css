@@ -5,6 +5,10 @@
 --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-pill:999px;--r-circle:50%;
 /* 그림자 — 실제로 떠 있는 것에만. 밝은 바탕용 하나, 어두운 바탕·영상 위용 하나. 그 둘뿐이다 */
 --shadow-pop:0 8px 24px -8px rgba(20,40,90,.18);--shadow-pop-dark:0 8px 24px -8px rgba(0,0,0,.45);--shadow-pop-up:0 -8px 24px -8px rgba(20,40,90,.18);
+/* 눌리는 것 — 손가락이 닿는 면은 **떠 있다가 눌린다**. 팝업용 그림자는 버튼에 너무 커서 번져 보인다.
+   (조성래님 지시 2026-11-24: 버튼과 회원 현황판을 입체적으로) */
+--shadow-raise:0 1px 2px rgba(20,40,90,.10),0 2px 6px -2px rgba(20,40,90,.12);
+--shadow-raise-hi:0 2px 4px rgba(20,40,90,.12),0 8px 18px -6px rgba(20,40,90,.20);
 /* 선 — 카드급 경계는 그림자를 걷어낸 만큼 보여야 한다 */
 --border-strong:#D3DAE8;--border-dark:#243B5E;}
 *{box-sizing:border-box;}
