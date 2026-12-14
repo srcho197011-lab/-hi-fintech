@@ -21,6 +21,32 @@ export default function App() {
   const [consult, setConsult] = useState(null);
   useEffect(() => { _toast = (m) => setToastMsg(m); _consult = (i) => setConsult(i); return () => { _toast = null; _consult = null; }; }, []);
   useEffect(() => { _nav = (s) => setSec(s); return () => { _nav = null; }; });
+  /* 기기 뒤로가기(휴대폰 아래 ‹) — 종전에는 브라우저 기록을 **한 칸도 쌓지 않아서**
+     한 번만 눌러도 문서를 떠났고, 조성래님 화면에는 로그아웃된 것처럼 보였다.
+     앱 안에는 이미 뒤로 스택(hist·goBack)이 있었는데 기기 단추가 그것을 모르고 있었다.
+     그래서 「방패」 한 칸을 기록에 세워 두고, 뒤로가기가 오면 그 칸을 쓰고 앱 안에서 되돌린다.
+     ⚠️ 되돌릴 곳이 없으면 방패를 다시 세우지 않는다 — 앱을 떠날 길을 막지는 않는다.
+        (가둬 두면 그것대로 사고다. 홈에서 한 번 더 누르면 평소처럼 나간다.) */
+  const backRef = React.useRef({ go: null, depth: 0 });
+  useEffect(() => { backRef.current = { go: goBack, depth: hist.length }; });
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.history) return;
+    let armed = false;
+    const arm = () => { if (armed) return; try { window.history.pushState({ hifinBack: 1 }, ""); armed = true; } catch (e) {} };
+    arm();
+    const onPop = () => {
+      armed = false;
+      /* 하이 대화창이 열려 있으면 그것부터 닫는다 — 휴대폰에서는 전체 화면을 덮기 때문이다 */
+      let dock = false;
+      try { dock = document.body.classList.contains("hidock-open"); } catch (e) {}
+      if (dock) { try { window.dispatchEvent(new CustomEvent("hifin:dockclose")); } catch (e) {} arm(); return; }
+      const B = backRef.current;
+      if (B && B.depth > 0 && typeof B.go === "function") { B.go(); arm(); return; }
+      /* 더 되돌릴 화면이 없다 — 방패를 비워 둔다. 한 번 더 누르면 나간다 */
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   // 시스템 보호 하네스 초기화(콘텐츠 보호·워터마크·접속 로그)
   useEffect(() => { if (typeof initContentGuard === "function") initContentGuard(); }, []);
   // 페이지(섹션) 이동마다 접속 로그 기록 + 워터마크 갱신

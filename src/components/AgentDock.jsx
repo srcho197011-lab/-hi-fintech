@@ -242,6 +242,13 @@ function AgentDock({ onGo, sec }) {
   /* 운영본부로 들어오면 독을 접고 회원용 화면을 지운다 — 관제 화면을 덮은 채 회원 메뉴를 권하지 않는다.
      나간 뒤에는 회원 대화가 그대로 이어진다(대화 기록은 지우지 않는다). */
   useEffect(() => { setOpen(false); if (ops) setWelcome(null); }, [ops]);
+  /* 기기 뒤로가기가 「닫아 주세요」라고 보내는 신호 — 독이 전체 화면을 덮는 휴대폰에서
+     뒤로가기의 첫 뜻은 「이 창을 닫겠다」이지 「앱을 떠나겠다」가 아니다(App.jsx 가 보낸다) */
+  useEffect(() => {
+    const h = () => setOpen(false);
+    window.addEventListener("hifin:dockclose", h);
+    return () => window.removeEventListener("hifin:dockclose", h);
+  }, []);
   // 첫 오픈 시 재접속 인사(기억 연속성) + 선제 알림을 이어서 표시
   useEffect(() => {
     if (!open || shown.length || welcome) return;  // 웰컴 화면이 떠 있으면 재접속 인사를 겹치지 않는다
