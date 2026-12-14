@@ -41,7 +41,7 @@ const SHADOW_OK = {
 const JSX_SHADOW_OK = { 'src/components/MyPage.jsx': '토글 손잡이' };
 
 const bad = [];
-const seen = { css: 0, jsx: 0, radius: 0, shadow: 0, grad: 0, font: 0, sty: 0, styCss: 0 };
+const seen = { css: 0, jsx: 0, radius: 0, shadow: 0, grad: 0, font: 0, sty: 0, styCss: 0, flexin: 0 };
 const add = (f, line, what, txt) => bad.push({ f, line, what, txt: txt.slice(0, 110) });
 
 /* ── ① :root 에 토큰이 실제로 서 있는가 ───────────────────────────────── */
@@ -100,6 +100,17 @@ while ((m = BLK.exec(text)) !== null) {
   /* 읽히지 않는 글자색 — --soft 는 흰 바탕에서 2.56:1 이다 */
   if (/(?<![-\w])color:\s*(var\(--soft\)|#94A3B8)/i.test(body)) {
     add(label, ln, '대비 미달', sel + ' — --soft 를 글자색으로 쓸 수 없습니다(2.56:1)');
+  }
+
+  /* ⚠️ 2026-12-14 실측 — 조성래님 휴대폰에서 하이에게 묻는 칸의 **보내기 단추가 화면 밖으로 밀려** 잘렸다.
+     까닭은 flex 항목의 자동 최소 크기다: input 은 flex:1 을 줘도 min-width 가 auto 라 제 내용(size·글꼴)
+     보다 작아지지 않고, 옆의 고정폭 단추를 밀어낸다. 글꼴과 브라우저가 다르면 같은 CSS 가 기기마다
+     다르게 잘린다 — 그래서 내 화면에서 멀쩡한 것이 증거가 되지 않는다. 저장소에 같은 자리가 18곳 있었다.
+     min-width 를 **적어 두는 것**까지가 규칙이다(0 이든 다른 값이든, 생각했다는 표시). */
+  if (/(?<![-\w])flex:\s*1(?![0-9])/.test(body) && /input|textarea|select/.test(sel)
+      && body.indexOf('min-width') < 0) {
+    seen.flexin++;
+    add(label, ln, '줄어들지 않는 입력칸', sel + ' — flex:1 인데 min-width 가 없습니다(옆 단추를 밀어냅니다)');
   }
 }
 }
