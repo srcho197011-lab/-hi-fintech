@@ -39,7 +39,7 @@ const MKT_CREATIVE = [
       title: "검진은 하루, 건강관리는 평생 — 치료비 최대 1,000만원까지 무료 보장",
       thumbHead: "검진은 하루\n관리는 평생", thumbSub: "검진센터 대기 회원", ratio: "9:16", bgm: "따뜻한 어쿠스틱 → 밝게",
       /* 실제 제작본 — 있으면 생성 모달이 시뮬레이션 플레이어 대신 이 영상을 재생한다 */
-      film: { src: "./data/promo/hifin_shorts_checkup_33s.mp4?v=2", poster: "./data/promo/hifin_shorts_checkup_poster.jpg" },
+      film: { src: "./data/promo/hifin_shorts_checkup_33s.mp4?v=3", poster: "./data/promo/hifin_shorts_checkup_poster.jpg" },
       scenes: [
         ["0–5초", "검진센터 로비 · 안내하는 30대 여성", "잠깐! 오늘 건강검진 받으세요? 꼭 한 가지만 하고 가세요.", "훅"],
         ["5–12초", "검진받는 중년 남성과 가족 · 상담 안내", "검진 대비 치료비 보장보험 무료! 암·뇌졸중 치료비 최대 1,000만원, 수술 시 수술비 최대 300만원까지.", "혜택"],
